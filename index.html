@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Walka o Plusy // Metody Ilościowe</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #18152b;
+      color: #f4f1de;
+      font-family: "Consolas", "Fira Code", "Courier New", monospace;
+      overflow: hidden;
+    }
+
+    .wrapper {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      padding: 12px 16px;
+      gap: 10px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #26243d;
+      border: 2px solid #46426e;
+      padding: 8px 14px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .title {
+      font-weight: 700;
+      font-size: 15px;
+      color: #f4f1de;
+      letter-spacing: 0.5px;
+    }
+
+    .credit {
+      font-size: 12px;
+      font-style: italic;
+      color: #9a94c7;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .hud-tag {
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .hud-clock { color: #ffd166; }
+    .hud-round { color: #8ecae6; }
+    .hud-streak { color: #ff9f1c; }
+
+    .vol-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .vol-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffd166;
+      min-width: 62px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 82px;
+      accent-color: #ffd166;
+      cursor: pointer;
+    }
+
+    button {
+      font-family: inherit;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: filter 0.1s ease, transform 0.06s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .btn-top {
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 2px;
+    }
+
+    .btn-sfx-on { background: #2d5a4c; color: #d8f3dc; }
+    .btn-sfx-off { background: #4a2c38; color: #f4d3d8; }
+    .btn-bgm-on { background: #3d3566; color: #e0d9ff; }
+    .btn-bgm-off { background: #4a2c38; color: #f4d3d8; }
+    .btn-fs { background: #353254; color: #f4f1de; }
+
+    .main-area {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      gap: 14px;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      gap: 10px;
+    }
+
+    .canvas-holder {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #18152b;
+    }
+
+    canvas#gameCanvas {
+      border: 2px solid #46426e;
+      background: #c8d5e8;
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    .control-panel {
+      background: #26243d;
+      border: 2px solid #46426e;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-line {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffd166;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    .menu-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .option-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .option-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #8ecae6;
+      margin-right: 4px;
+    }
+
+    .btn-opt {
+      font-size: 13px;
+      padding: 7px 11px;
+      background: #353254;
+      color: #f4f1de;
+      border-radius: 2px;
+    }
+
+    .btn-opt.active-round {
+      background: #ffd166;
+      color: #18152b;
+    }
+
+    .btn-opt.active-diff {
+      background: #8ecae6;
+      color: #18152b;
+    }
+
+    .btn-start {
+      font-size: 14px;
+      padding: 9px 22px;
+      background: #ffd166;
+      color: #18152b;
+      border-radius: 2px;
+    }
+
+    .btn-hand {
+      font-size: 14px;
+      padding: 11px 28px;
+      background: #ffd166;
+      color: #18152b;
+      border-radius: 2px;
+    }
+
+    .timer-bar-wrap {
+      width: 100%;
+      max-width: 820px;
+      height: 18px;
+      background: #12101f;
+      position: relative;
+      overflow: hidden;
+      display: none;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.08s linear;
+    }
+
+    .timer-bar-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .answers-box {
+      width: 100%;
+      max-width: 820px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .btn-ans {
+      width: 100%;
+      text-align: left;
+      font-size: 13px;
+      padding: 8px 14px;
+      background: #353254;
+      color: #f4f1de;
+      border-radius: 2px;
+    }
+
+    .side-board {
+      width: 310px;
+      background: #26243d;
+      border: 2px solid #46426e;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .board-title {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #f4f1de;
+      margin-bottom: 8px;
+    }
+
+    .board-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .board-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 9px;
+      background: #322f4f;
+      color: #f4f1de;
+      font-size: 13px;
+      border-radius: 2px;
+    }
+
+    .board-row.player-row {
+      background: #374a6e;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .board-row.speaking-row {
+      background: #ffd166;
+      color: #18152b;
+      font-weight: 700;
+    }
+
+    .board-pluses {
+      font-size: 14px;
+      font-weight: 700;
+      color: #8ecae6;
+    }
+
+    .board-row.player-row .board-pluses {
+      color: #ffd166;
+    }
+
+    .board-row.speaking-row .board-pluses {
+      color: #18152b;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="top-bar">
+      <div class="title-group">
+        <span class="title">METODY ILOŚCIOWE</span>
+        <span class="credit">created by BAGI</span>
+      </div>
+      <div class="top-right">
+        <span id="lblClock" class="hud-tag hud-clock">08:00</span>
+        <span id="lblRound" class="hud-tag hud-round">RUNDA 0/15</span>
+        <span id="lblStreak" class="hud-tag hud-streak"></span>
+
+        <div class="vol-box">
+          <span id="lblVol" class="vol-label">VOL: 60</span>
+          <input id="volSlider" type="range" min="0" max="100" value="60" />
+        </div>
+
+        <button id="btnSfx" class="btn-top btn-sfx-on">[M] SFX</button>
+        <button id="btnBgm" class="btn-top btn-bgm-on">[B] BGM</button>
+        <button id="btnFs" class="btn-top btn-fs">[F11] FULL</button>
+      </div>
+    </div>
+
+    <div class="main-area">
+      <div class="left-col">
+        <div id="canvasHolder" class="canvas-holder">
+          <canvas id="gameCanvas" width="890" height="610"></canvas>
+        </div>
+
+        <div class="control-panel">
+          <div id="lblStatus" class="status-line">Co 5. runda za +2 • Szybka lista obecności • created by BAGI</div>
+
+          <div id="menuControls" class="menu-row">
+            <div class="option-group">
+              <span class="option-label">RUNDY:</span>
+              <button class="btn-opt" data-rounds="10">10</button>
+              <button class="btn-opt active-round" data-rounds="15">15</button>
+              <button class="btn-opt" data-rounds="20">20</button>
+            </div>
+
+            <div class="option-group">
+              <span class="option-label">POZIOM:</span>
+              <button class="btn-opt" data-diff="LUZ">LUZ</button>
+              <button class="btn-opt active-diff" data-diff="WYKLAD">WYKLAD</button>
+              <button class="btn-opt" data-diff="EGZAMIN">EGZAMIN</button>
+            </div>
+
+            <button id="btnStart" class="btn-start">&gt; START WYKŁADU &lt;</button>
+          </div>
+
+          <button id="btnHand" class="btn-hand" style="display:none;">[SPACJA] PODNIEŚ RĘKĘ</button>
+
+          <div id="timerWrap" class="timer-bar-wrap">
+            <div id="timerFill" class="timer-bar-fill"></div>
+            <div id="timerText" class="timer-bar-text"></div>
+          </div>
+
+          <div id="answersBox" class="answers-box">
+            <button class="btn-ans" data-ans="0"></button>
+            <button class="btn-ans" data-ans="1"></button>
+            <button class="btn-ans" data-ans="2"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-board">
+        <div class="board-title">TABLICA PLUSÓW</div>
+        <div id="boardList" class="board-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS_DB = [
+      { cat: "PYTHON", q: "Która funkcja w Pythonie wypisuje tekst na ekranie?", opts: ["print()", "echo()", "show()"], correct: 0 },
+      { cat: "PYTHON", q: "Jaki znak w Pythonie rozpoczyna komentarz jednoliniowy?", opts: ["//", "#", "/*"], correct: 1 },
+      { cat: "PYTHON", q: "Która funkcja zwraca długość listy?", opts: ["len()", "size()", "count()"], correct: 0 },
+      { cat: "PYTHON", q: "Jaki typ danych przechowuje wartość True lub False?", opts: ["int", "bool", "str"], correct: 1 },
+      { cat: "PYTHON", q: "Jakim słowem kluczowym definiuje się funkcję w Pythonie?", opts: ["def", "func", "function"], correct: 0 },
+      { cat: "PYTHON", q: "Który operator w Pythonie służy do potęgowania?", opts: ["^", "**", "//"], correct: 1 },
+      { cat: "PYTHON", q: "Jak odwołać się do pierwszego elementu listy `dane`?", opts: ["dane[0]", "dane[1]", "dane.first()"], correct: 0 },
+      { cat: "PYTHON", q: "Jaki wynik zwróci dzielenie całkowite `10 // 3` w Pythonie?", opts: ["3", "3.33", "1"], correct: 0 },
+      { cat: "PYTHON", q: "Która metoda dodaje element na koniec listy?", opts: ["append()", "add()", "push()"], correct: 0 },
+      { cat: "PYTHON", q: "W jakich nawiasach zapisujemy słownik (`dict`) w Pythonie?", opts: ["{}", "[]", "()"], correct: 0 },
+      { cat: "PYTHON", q: "Które słowo kluczowe przerywa działanie pętli `for` lub `while`?", opts: ["break", "stop", "exit"], correct: 0 },
+      { cat: "PYTHON", q: "Co zwraca funkcja `type(3.14)` w Pythonie?", opts: ["float", "int", "decimal"], correct: 0 },
+
+      { cat: "EXCEL", q: "Od jakiego znaku zawsze zaczyna się formuła w Excelu?", opts: ["=", "@", "+"], correct: 0 },
+      { cat: "EXCEL", q: "Jaka funkcja w Excelu sumuje liczby?", opts: ["SUMA", "DODAJ", "RAZEM"], correct: 0 },
+      { cat: "EXCEL", q: "Który symbol tworzy adres bezwzględny komórki (np. $A$1)?", opts: ["$", "#", "%"], correct: 0 },
+      { cat: "EXCEL", q: "Jak nazywa się przecięcie kolumny i wiersza w arkuszu?", opts: ["Komórka", "Węzeł", "Pole"], correct: 0 },
+      { cat: "EXCEL", q: "Jaka funkcja w Excelu liczy średnią arytmetyczną?", opts: ["ŚREDNIA", "MEDIANA", "ILE.LICZB"], correct: 0 },
+      { cat: "EXCEL", q: "Jaka funkcja w Excelu zwraca największą wartość?", opts: ["MAX", "GÓRA", "WIĘKSZA"], correct: 0 },
+      { cat: "EXCEL", q: "Która funkcja w Excelu sprawdza warunek logiczny?", opts: ["JEŻELI", "GDY", "SPRAWDŹ"], correct: 0 },
+      { cat: "EXCEL", q: "Jaka funkcja zlicza niepuste komórki w zakresie?", opts: ["ILE.NIEPUSTYCH", "ILE.LICZB", "SUMA.JEŻELI"], correct: 0 },
+      { cat: "EXCEL", q: "Która funkcja wyszukuje wartość pionowo w tabeli?", opts: ["WYSZUKAJ.PIONOWO", "SZUKAJ.TEKST", "INDEKS.LINII"], correct: 0 },
+      { cat: "EXCEL", q: "Co oznacza błąd `#DZIEL/0!` w komórce Excela?", opts: ["Próbę dzielenia przez zero", "Za wąską kolumnę", "Nieznaną nazwę funkcji"], correct: 0 },
+
+      { cat: "STATYSTYKA", q: "Średnia arytmetyczna liczb 2, 4 i 6 wynosi:", opts: ["3", "4", "6"], correct: 1 },
+      { cat: "STATYSTYKA", q: "Mediana liczb 1, 5 i 9 to:", opts: ["1", "5", "9"], correct: 1 },
+      { cat: "STATYSTYKA", q: "Jaką wartość ma zawsze odchylenie standardowe?", opts: ["Większą lub równą 0", "Zawsze ujemną", "Zawsze równą 1"], correct: 0 },
+      { cat: "STATYSTYKA", q: "Jaka jest moda (dominanta) w zbiorze [3, 7, 7, 2, 9]?", opts: ["7", "2", "3"], correct: 0 },
+      { cat: "STATYSTYKA", q: "Która miara najlepiej chroni przed pojedynczą skrajną wartością?", opts: ["Mediana", "Średnia", "Suma"], correct: 0 },
+      { cat: "STATYSTYKA", q: "Jaki jest zakres prawdopodobieństwa każdego zdarzenia?", opts: ["Od 0 do 1", "Od -1 do 1", "Od 1 do 100"], correct: 0 },
+      { cat: "STATYSTYKA", q: "Jak nazywa się pierwiastek kwadratowy z wariancji?", opts: ["Odchylenie standardowe", "Kowariancja", "Rozstęp ćwiartkowy"], correct: 0 },
+      { cat: "STATYSTYKA", q: "Współczynnik korelacji liniowej Pearsona przyjmuje wartości z przedziału:", opts: ["[-1, 1]", "[0, 1]", "[-100, 100]"], correct: 0 },
+      { cat: "STATYSTYKA", q: "Który kwartyl odpowiada dokładnie medianie?", opts: ["Drugi (Q2)", "Pierwszy (Q1)", "Trzeci (Q3)"], correct: 0 },
+      { cat: "STATYSTYKA", q: "Co oznacza współczynnik determinacji R² bliski 1 w regresji?", opts: ["Bardzo dobre dopasowanie modelu", "Brak zależności zmiennych", "Błąd w obliczeniach"], correct: 0 },
+      { cat: "ILOŚCIOWE", q: "Czym w programowaniu liniowym jest funkcja celu?", opts: ["Wyrażeniem do max lub min", "Ograniczeniem budżetu", "Liczbą zmiennych"], correct: 0 },
+      { cat: "ILOŚCIOWE", q: "Jak nazywa się punkt przecięcia przychodów całkowitych i kosztów?", opts: ["Próg rentowności (BEP)", "Punkt przegięcia", "Koszt krańcowy"], correct: 0 },
+
+      { cat: "AI", q: "Co oznacza skrót AI po polsku?", opts: ["Sztuczna Inteligencja", "Automatyczny Indeks", "Analiza Interfejsu"], correct: 0 },
+      { cat: "AI", q: "Czym jest chatbot typu ChatGPT?", opts: ["Modelem językowym", "Arkuszem kalkulacyjnym", "Sterownikiem karty sieciowej"], correct: 0 },
+      { cat: "AI", q: "Co pomaga uzyskać lepszą odpowiedź od AI?", opts: ["Jasny i konkretny prompt", "Wyłączenie internetu", "Usunięcie pytania"], correct: 0 },
+      { cat: "AI", q: "Czym jest „halucynacja” modelu AI?", opts: ["Zmyśleniem brzmiącym pewnie", "Spadkiem FPS w grze", "Błędem klawiatury"], correct: 0 },
+      { cat: "AI", q: "Co oznacza skrót LLM w kontekście AI?", opts: ["Large Language Model", "Local Linux Machine", "Linear Logic Map"], correct: 0 },
+      { cat: "AI", q: "Na jakie zbiory dzielimy dane podczas trenowania modelu ML?", opts: ["Treningowy i testowy", "Wejściowy i wyjściowy", "Prawdziwy i losowy"], correct: 0 },
+      { cat: "AI", q: "Czym jest overfitting (przeuczenie) modelu?", opts: ["Zbyt dokładnym dopasowaniem do szumu", "Zbyt małą liczbą warstw", "Brakiem karty graficznej"], correct: 0 },
+      { cat: "SQL / DANE", q: "Które polecenie SQL służy do pobierania danych z tabeli?", opts: ["SELECT", "GET", "FETCH"], correct: 0 },
+      { cat: "SQL / DANE", q: "Która klauzula SQL filtruje wiersze według warunku?", opts: ["WHERE", "GROUP BY", "ORDER BY"], correct: 0 },
+      { cat: "SQL / DANE", q: "Co oznacza skrót CSV w plikach z danymi?", opts: ["Comma-Separated Values", "Column System View", "Central Sheet Value"], correct: 0 },
+      { cat: "SQL / DANE", q: "Do czego służy klauzula `GROUP BY` w SQL?", opts: ["Do grupowania wierszy do agregacji", "Do usuwania duplikatów", "Do sortowania malejąco"], correct: 0 },
+    ];
+
+    const DIFFICULTY_PRESETS = {
+      LUZ: { speedMult: 1.65, accDelta: -0.08, stealNormal: 0.08, stealBonus: 0.14, burstChance: 0.12 },
+      WYKLAD: { speedMult: 1.38, accDelta: 0.01, stealNormal: 0.16, stealBonus: 0.22, burstChance: 0.20 },
+      EGZAMIN: { speedMult: 1.12, accDelta: 0.06, stealNormal: 0.26, stealBonus: 0.34, burstChance: 0.30 },
+    };
+
+    const ATTENDANCE_KEYS = ["Q", "E", "R", "F", "G", "H", "J", "K", "L", "Z", "X", "C", "V"];
+    const GRID_W = 178;
+    const GRID_H = 122;
+    const OUTLINE = "#18152b";
+
+    class RetroWebAudio {
+      constructor(initialVolume = 60) {
+        this.sfxEnabled = true;
+        this.bgmEnabled = true;
+        this.volume = initialVolume;
+        this.ctx = null;
+        this.masterGain = null;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+
+        // Spokojniejsze tempo BGM (ćwierćnuta = 0.34 s, ósemka = 0.17 s)
+        const q = 0.34;
+        const e = q / 2.0;
+
+        const melA = [
+          [523.25, q], [659.25, e], [587.33, e], [523.25, q], [392.00, q],
+          [440.00, q], [523.25, e], [493.88, e], [440.00, q], [0, q],
+          [349.23, q], [440.00, e], [523.25, e], [587.33, q], [523.25, q],
+          [493.88, q], [440.00, e], [392.00, e], [392.00, q * 1.5], [0, e],
+        ];
+        const bassA = [
+          [130.81, q], [0, e], [196.00, e], [130.81, q], [196.00, q],
+          [110.00, q], [0, e], [164.81, e], [110.00, q], [164.81, q],
+          [174.61, q], [0, e], [130.81, e], [174.61, q], [130.81, q],
+          [196.00, q], [146.83, q], [196.00, q * 1.5], [0, e],
+        ];
+        const melB = [
+          [698.46, q], [659.25, e], [587.33, e], [523.25, q], [440.00, q],
+          [587.33, q], [659.25, e], [698.46, e], [783.99, q], [0, q],
+          [659.25, q], [587.33, e], [523.25, e], [493.88, q], [523.25, q],
+          [440.00, q * 1.5], [0, e], [392.00, q], [493.88, q],
+        ];
+        const bassB = [
+          [174.61, q], [130.81, q], [174.61, q], [130.81, q],
+          [196.00, q], [146.83, q], [196.00, q], [146.83, q],
+          [164.81, q], [123.47, q], [164.81, q], [123.47, q],
+          [110.00, q], [164.81, q], [196.00, q], [246.94, q],
+        ];
+        const melC = [
+          [523.25, e], [587.33, e], [659.25, q], [783.99, q], [659.25, q],
+          [698.46, e], [659.25, e], [587.33, q], [440.00, q], [0, q],
+          [493.88, q], [587.33, e], [659.25, e], [587.33, q], [493.88, q],
+          [523.25, q * 2.0], [0, q * 2.0],
+        ];
+        const bassC = [
+          [130.81, q], [196.00, q], [130.81, q], [164.81, q],
+          [174.61, q], [130.81, q], [174.61, q], [196.00, q],
+          [196.00, q], [146.83, q], [196.00, q], [246.94, q],
+          [130.81, q * 2.0], [0, q * 2.0],
+        ];
+
+        this.melSeq = [...melA, ...melB, ...melA, ...melC];
+        this.bassSeq = [...bassA, ...bassB, ...bassA, ...bassC];
+
+        this.sfxSpecs = {
+          race_start: [{ notes: [[659.25, 0.055], [880.0, 0.075]], type: "square", vol: 0.14 }],
+          hand_player: [{ notes: [[523.25, 0.045], [783.99, 0.065]], type: "square", vol: 0.15 }],
+          hand_bot: [{ notes: [[440.0, 0.045], [554.37, 0.045]], type: "triangle", vol: 0.16 }],
+          foul: [{ notes: [[196.0, 0.08], [146.83, 0.11]], type: "square", vol: 0.14 }],
+          correct: [
+            { notes: [[523.25, 0.06], [659.25, 0.06], [783.99, 0.06], [1046.5, 0.13]], type: "square", vol: 0.15 },
+            { notes: [[261.63, 0.18], [523.25, 0.13]], type: "triangle", vol: 0.14 },
+          ],
+          combo: [
+            { notes: [[659.25, 0.055], [783.99, 0.055], [987.77, 0.055], [1318.5, 0.15]], type: "square", vol: 0.16 },
+            { notes: [[329.63, 0.16], [659.25, 0.15]], type: "triangle", vol: 0.14 },
+          ],
+          wrong: [{ notes: [[311.13, 0.08], [233.08, 0.14]], type: "triangle", vol: 0.18 }],
+          reopen: [{ notes: [[587.33, 0.05], [739.99, 0.065]], type: "square", vol: 0.13 }],
+          timeout: [{ notes: [[261.63, 0.08], [196.0, 0.14]], type: "triangle", vol: 0.16 }],
+          fanfare: [
+            { notes: [[523.25, 0.08], [659.25, 0.08], [783.99, 0.08], [1046.5, 0.24]], type: "square", vol: 0.16 },
+            { notes: [[261.63, 0.24], [523.25, 0.24]], type: "triangle", vol: 0.15 },
+          ],
+        };
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.connect(this.ctx.destination);
+          this._updateMasterGain();
+          this._startBgmLoop();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      _ampScale() {
+        const norm = Math.max(0, Math.min(1, this.volume / 100));
+        return Math.pow(norm, 1.35);
+      }
+
+      _updateMasterGain() {
+        if (!this.masterGain || !this.ctx) return;
+        this.masterGain.gain.setTargetAtTime(this._ampScale(), this.ctx.currentTime, 0.015);
+      }
+
+      setVolume(val) {
+        this.volume = Math.max(0, Math.min(100, Number(val)));
+        this._updateMasterGain();
+        if (this.volume > 0 && this.bgmEnabled) {
+          this.unlock();
+        }
+      }
+
+      setBgmEnabled(enabled) {
+        this.bgmEnabled = enabled;
+        if (enabled) {
+          this.unlock();
+        }
+      }
+
+      _playTone(freq, dur, type, peakGain, startOffset = 0) {
+        if (!this.ctx || !this.masterGain || freq <= 0 || peakGain <= 0) return;
+        const now = this.ctx.currentTime + startOffset;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        const attack = Math.min(0.015, dur * 0.25);
+        const release = Math.min(0.05, dur * 0.35);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peakGain, now + attack);
+        gain.gain.setValueAtTime(peakGain, Math.max(now + attack, now + dur - release));
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+
+        osc.start(now);
+        osc.stop(now + dur + 0.01);
+      }
+
+      _startBgmLoop() {
+        if (this.bgmTimer) return;
+
+        const stepNext = () => {
+          if (this.ctx && this.ctx.state === "running" && this.bgmEnabled && this.volume > 0) {
+            const melItem = this.melSeq[this.bgmStep % this.melSeq.length];
+            const bassItem = this.bassSeq[this.bgmStep % this.bassSeq.length];
+            this.bgmStep += 1;
+
+            const dur = (melItem && melItem[1]) || (bassItem && bassItem[1]) || 0.34;
+
+            if (melItem && melItem[0] > 0) {
+              this._playTone(melItem[0], dur * 0.88, "sine", 0.075);
+            }
+            if (bassItem && bassItem[0] > 0) {
+              this._playTone(bassItem[0], dur * 0.88, "triangle", 0.085);
+            }
+
+            this.bgmTimer = setTimeout(stepNext, Math.max(50, Math.round(dur * 1000)));
+          } else {
+            this.bgmTimer = setTimeout(stepNext, 140);
+          }
+        };
+
+        stepNext();
+      }
+
+      play(key) {
+        if (!this.sfxEnabled || this.volume <= 0) return;
+        this.unlock();
+        const specList = this.sfxSpecs[key];
+        if (!specList || !this.ctx) return;
+
+        for (const track of specList) {
+          let offset = 0;
+          for (const [freq, dur] of track.notes) {
+            this._playTone(freq, dur, track.type, track.vol, offset);
+            offset += dur;
+          }
+        }
+      }
+    }
+
+    class PixelLectureGame {
+      constructor() {
+        this.sound = new RetroWebAudio(60);
+        this.canvas = document.getElementById("gameCanvas");
+        this.ctx = this.canvas.getContext("2d");
+
+        this.px = 5;
+        this.maxRounds = 15;
+        this.difficulty = "WYKLAD";
+        this.answerTotalMs = 10000;
+        this.attendanceTotalMs = 2200;
+
+        this.state = "menu";
+        this.round = 0;
+        this.deck = [];
+        this.attendanceRounds = new Set();
+        this.attendanceKey = null;
+        this.attendancePlayerChecked = false;
+        this.attendanceLeftMs = 0;
+
+        this.currentQ = null;
+        this.isBonusRound = false;
+        this.raisedId = null;
+        this.activeBot = null;
+        this.activeBotStolen = false;
+        this.reopenAfterMiss = false;
+        this.falseStartLocked = false;
+        this.stolenStreak = 0;
+
+        this.readingTotalMs = 2400;
+        this.readingLeftMs = 0;
+        this.answerLeftMs = 0;
+
+        this.playerHits = 0;
+        this.playerAttempts = 0;
+        this.playerStreak = 0;
+        this.bestStreak = 0;
+        this.profMood = "neutral";
+
+        this.bubbleMsg = "WYBIERZ RUNDY I POZIOM, A POTEM KLIKNIJ START";
+        this.statusMsg = "Co 5. runda za +2 • Szybka lista obecności • created by BAGI";
+
+        this.animFrame = 0;
+        this.plusPopups = [];
+        this.timers = [];
+        this.loopInterval = null;
+
+        this._initRoster();
+        this._bindUI();
+        this._resizeCanvas();
+        this.renderLeaderboard();
+        this.drawScene();
+        this._startLoop();
+      }
+
+      _initRoster() {
+        const archetypes = [
+          { archetype: "red_boy", skin: "#f7caa8", skinHi: "#ffe0c4", cheek: "#df9bb4", hair: "#6d4c3d", hairDark: "#472f25", shirt: "#d63c2f", shirtDark: "#962218", pants: "#4db8a8", pantsDark: "#2d8276" },
+          { archetype: "beanie_dark", skin: "#8a4b29", skinHi: "#c47647", cheek: "#a85a34", hair: "#9b7ede", hairDark: "#5f4599", shirt: "#4b2382", shirtDark: "#2e1354", pants: "#7ba4d9", pantsDark: "#5275a6" },
+          { archetype: "blue_sweep", skin: "#f7caa8", skinHi: "#ffe0c4", cheek: "#df9bb4", hair: "#4ea8de", hairDark: "#2b74a3", shirt: "#f3f5fa", shirtDark: "#c5cde0", pants: "#efe054", pantsDark: "#bfb02c" },
+          { archetype: "hat_ranger", skin: "#f7caa8", skinHi: "#ffe0c4", cheek: "#df9bb4", hair: "#664633", hairDark: "#422b1e", shirt: "#499e8d", shirtDark: "#2d6e61", pants: "#a3815b", pantsDark: "#75593b" },
+        ];
+
+        // Wyraźnie wolniejsze czasy reakcji botów, żeby gracz miał realną przewagę refleksu
+        const botProfiles = [
+          ["Bartek", "Szybki Bartek", [480, 1050], 0.76, 0],
+          ["Ania", "Kujon Ania", [620, 1320], 0.92, 2],
+          ["Marek", "ChatGPT Marek", [740, 1520], 0.94, 1],
+          ["Kuba", "Nerwowy Kuba", [510, 1100], 0.78, 0],
+          ["Zosia", "Ścisła Zosia", [640, 1350], 0.93, 2],
+          ["Tomek", "Zaspany Tomek", [860, 1750], 0.80, 3],
+          ["Ola", "Błyskawica Ola", [540, 1180], 0.88, 2],
+          ["Piotr", "Analityk Piotr", [680, 1420], 0.92, 3],
+          ["Maja", "Pragmatyczka Maja", [590, 1260], 0.88, 1],
+          ["Leon", "Ryzykant Leon", [520, 1120], 0.77, 0],
+        ];
+
+        const rowYs = [44, 64, 84, 104];
+        const colXs = [25, 57, 89, 121, 153];
+        const playerSlot = "3,2";
+        const botSlots = ["3,0", "3,1", "3,3", "3,4", "2,0", "2,2", "2,4", "1,1", "1,3", "0,2"];
+
+        this.seats = [];
+        this.competitors = [];
+        let botIdx = 0;
+        let fillerIdx = 0;
+
+        rowYs.forEach((gy, rI) => {
+          colXs.forEach((gx, cI) => {
+            const key = `${rI},${cI}`;
+            const prop = (rI * 5 + cI) % 3;
+            const animSeed = (rI * 7 + cI * 11) % 32;
+
+            if (key === playerSlot) {
+              const student = {
+                id: "player", name: "Ty", short: "TY", pluses: 0, streak: 0,
+                gx, gy, prop: 0, animSeed, mood: "neutral", emote: "", emoteTtl: 0,
+                isPlayer: true, isFiller: false, ...archetypes[0],
+              };
+              this.seats.push(student);
+              this.competitors.push(student);
+            } else if (botSlots.includes(key)) {
+              const [short, full, speedRange, accuracy, aIdx] = botProfiles[botIdx++];
+              const bot = {
+                id: `bot_${botIdx}`, name: full, short, pluses: 0, streak: 0,
+                gx, gy, prop, animSeed, mood: "neutral", emote: "", emoteTtl: 0,
+                speedRange, accuracy, isPlayer: false, isFiller: false, ...archetypes[aIdx],
+              };
+              this.seats.push(bot);
+              this.competitors.push(bot);
+            } else {
+              const arch = archetypes[fillerIdx++ % archetypes.length];
+              this.seats.push({
+                id: `filler_${fillerIdx}`, name: "Uczeń", short: "", pluses: 0, streak: 0,
+                gx, gy, prop, animSeed, mood: "neutral", emote: "", emoteTtl: 0,
+                isPlayer: false, isFiller: true, ...arch,
+              });
+            }
+          });
+        });
+      }
+
+      _bindUI() {
+        document.querySelectorAll("[data-rounds]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            this.sound.unlock();
+            this.setRoundCount(Number(btn.dataset.rounds));
+          });
+        });
+
+        document.querySelectorAll("[data-diff]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            this.sound.unlock();
+            this.setDifficulty(btn.dataset.diff);
+          });
+        });
+
+        document.getElementById("btnStart").addEventListener("click", () => {
+          this.sound.unlock();
+          this.startLecture();
+        });
+
+        document.getElementById("btnHand").addEventListener("click", () => {
+          this.sound.unlock();
+          this.handleSpaceKey();
+        });
+
+        document.querySelectorAll("[data-ans]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            this.sound.unlock();
+            this.submitPlayerAnswer(Number(btn.dataset.ans));
+          });
+        });
+
+        const volSlider = document.getElementById("volSlider");
+        volSlider.addEventListener("input", () => {
+          const v = Number(volSlider.value);
+          document.getElementById("lblVol").textContent = `VOL:${String(v).padStart(3, " ")}`;
+          this.sound.setVolume(v);
+        });
+
+        document.getElementById("btnSfx").addEventListener("click", () => this.toggleSfx());
+        document.getElementById("btnBgm").addEventListener("click", () => this.toggleBgm());
+        document.getElementById("btnFs").addEventListener("click", () => this.toggleFullscreen());
+
+        window.addEventListener("resize", () => this._resizeCanvas());
+        document.addEventListener("fullscreenchange", () => {
+          const isFs = Boolean(document.fullscreenElement);
+          document.getElementById("btnFs").textContent = isFs ? "[ESC] OKNO" : "[F11] FULL";
+          this._resizeCanvas();
+        });
+
+        window.addEventListener("keydown", (e) => {
+          const k = (e.key || "").toUpperCase();
+          if (e.code === "Space" || k === "F11") {
+            e.preventDefault();
+          }
+
+          if (k === "F11") {
+            this.toggleFullscreen();
+            return;
+          }
+          if (k === "M") {
+            this.toggleSfx();
+            return;
+          }
+          if (k === "B") {
+            this.toggleBgm();
+            return;
+          }
+          if (k === "+" || k === "=") {
+            this._nudgeVolume(10);
+            return;
+          }
+          if (k === "-") {
+            this._nudgeVolume(-10);
+            return;
+          }
+
+          if (this.state === "attendance") {
+            if (this.attendanceKey && k === this.attendanceKey) {
+              this._handleAttendanceHit();
+            } else if (/^[A-Z0-9]$/.test(k) && k !== "M" && k !== "B") {
+              const player = this.competitors.find((s) => s.isPlayer);
+              this.setEmote(player, "!", 14);
+              this.sound.play("foul");
+              this._setStatus(`Zły klawisz (${k}) — kliknij [${this.attendanceKey}]`);
+            }
+            return;
+          }
+
+          if (e.code === "Space") {
+            this.handleSpaceKey();
+          } else if (k === "1") {
+            this.submitPlayerAnswer(0);
+          } else if (k === "2") {
+            this.submitPlayerAnswer(1);
+          } else if (k === "3") {
+            this.submitPlayerAnswer(2);
+          }
+        });
+      }
+
+      _nudgeVolume(delta) {
+        const slider = document.getElementById("volSlider");
+        const nextV = Math.max(0, Math.min(100, Number(slider.value) + delta));
+        slider.value = nextV;
+        document.getElementById("lblVol").textContent = `VOL:${String(nextV).padStart(3, " ")}`;
+        this.sound.setVolume(nextV);
+      }
+
+      toggleSfx() {
+        this.sound.sfxEnabled = !this.sound.sfxEnabled;
+        const btn = document.getElementById("btnSfx");
+        if (this.sound.sfxEnabled) {
+          btn.textContent = "[M] SFX";
+          btn.className = "btn-top btn-sfx-on";
+          this.sound.play("hand_player");
+        } else {
+          btn.textContent = "[M] OFF";
+          btn.className = "btn-top btn-sfx-off";
+        }
+      }
+
+      toggleBgm() {
+        const nextState = !this.sound.bgmEnabled;
+        this.sound.setBgmEnabled(nextState);
+        const btn = document.getElementById("btnBgm");
+        btn.textContent = nextState ? "[B] BGM" : "[B] OFF";
+        btn.className = nextState ? "btn-top btn-bgm-on" : "btn-top btn-bgm-off";
+      }
+
+      toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+
+      _resizeCanvas() {
+        const holder = document.getElementById("canvasHolder");
+        const availW = Math.max(360, holder.clientWidth - 8);
+        const availH = Math.max(240, holder.clientHeight - 8);
+        this.px = Math.max(3, Math.min(9, Math.floor(Math.min(availW / GRID_W, availH / GRID_H))));
+        this.canvas.width = GRID_W * this.px;
+        this.canvas.height = GRID_H * this.px;
+        this.drawScene();
+      }
+
+      _setStatus(msg) {
+        this.statusMsg = msg;
+        document.getElementById("lblStatus").textContent = msg;
+      }
+
+      setRoundCount(count) {
+        this.maxRounds = count;
+        document.querySelectorAll("[data-rounds]").forEach((b) => {
+          b.classList.toggle("active-round", Number(b.dataset.rounds) === count);
+        });
+        document.getElementById("lblRound").textContent = `RUNDA 0/${this.maxRounds}`;
+        this._setStatus(`${this.maxRounds} rund • Poziom ${this.difficulty} • created by BAGI`);
+        this.sound.play("hand_player");
+      }
+
+      setDifficulty(diffKey) {
+        if (!DIFFICULTY_PRESETS[diffKey]) return;
+        this.difficulty = diffKey;
+        document.querySelectorAll("[data-diff]").forEach((b) => {
+          b.classList.toggle("active-diff", b.dataset.diff === diffKey);
+        });
+        this._setStatus(`${this.maxRounds} rund • Poziom ${this.difficulty} • created by BAGI`);
+        this.sound.play("hand_player");
+      }
+
+      _diffCfg() {
+        return DIFFICULTY_PRESETS[this.difficulty] || DIFFICULTY_PRESETS.WYKLAD;
+      }
+
+      _effectiveBotAccuracy(bot) {
+        const cfg = this._diffCfg();
+        return Math.max(0.4, Math.min(0.98, (bot.accuracy ?? 0.85) + cfg.accDelta));
+      }
+
+      _shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      _buildShuffledDeck(numRounds) {
+        const sampled = this._shuffleArray(QUESTIONS_DB).slice(0, Math.min(numRounds, QUESTIONS_DB.length));
+        const deck = [];
+        const recentCorrect = [];
+
+        for (const rawQ of sampled) {
+          const correctText = rawQ.opts[rawQ.correct];
+          let candidate = this._shuffleArray(rawQ.opts);
+          let cIdx = candidate.indexOf(correctText);
+
+          for (let i = 0; i < 10; i++) {
+            const tryOrder = this._shuffleArray(rawQ.opts);
+            const tryIdx = tryOrder.indexOf(correctText);
+            candidate = tryOrder;
+            cIdx = tryIdx;
+            if (recentCorrect.length >= 2 && recentCorrect[recentCorrect.length - 1] === cIdx && recentCorrect[recentCorrect.length - 2] === cIdx) {
+              continue;
+            }
+            break;
+          }
+
+          recentCorrect.push(cIdx);
+          deck.push({ cat: rawQ.cat, q: rawQ.q, opts: candidate, correct: cIdx });
+        }
+        return deck;
+      }
+
+      _pickAttendanceRounds(numRounds) {
+        const candidates = [];
+        for (let r = 3; r < numRounds; r++) {
+          if (r % 5 !== 0) candidates.push(r);
+        }
+        if (candidates.length === 0) {
+          for (let r = 2; r <= numRounds; r++) candidates.push(r);
+        }
+        if (candidates.length === 0) return new Set();
+
+        const first = candidates[Math.floor(Math.random() * candidates.length)];
+        const picked = [first];
+
+        if (numRounds >= 15 && Math.random() < 0.25) {
+          const far = candidates.filter((r) => Math.abs(r - first) >= 3);
+          if (far.length > 0) {
+            picked.push(far[Math.floor(Math.random() * far.length)]);
+          }
+        }
+        return new Set(picked);
+      }
+
+      _schedule(delayMs, fn) {
+        const id = setTimeout(fn, delayMs);
+        this.timers.push(id);
+        return id;
+      }
+
+      _clearTimers() {
+        for (const id of this.timers) clearTimeout(id);
+        this.timers = [];
+      }
+
+      _resetMoods() {
+        this.profMood = "neutral";
+        for (const s of this.seats) s.mood = "neutral";
+      }
+
+      setEmote(student, text, ttl = 26) {
+        student.emote = text;
+        student.emoteTtl = ttl;
+      }
+
+      spawnPlusPopup(student, amount = 1) {
+        this.plusPopups.push({
+          gx: student.gx,
+          gy: student.gy - 19,
+          text: `+${amount}`,
+          life: 28,
+        });
+      }
+
+      _updatePopupsAndEmotes() {
+        this.plusPopups = this.plusPopups
+          .map((p) => ({ ...p, gy: p.gy - 0.45, life: p.life - 1 }))
+          .filter((p) => p.life > 0);
+
+        for (const s of this.seats) {
+          if (s.emoteTtl > 0) {
+            s.emoteTtl -= 1;
+            if (s.emoteTtl <= 0) s.emote = "";
+          }
+        }
+      }
+
+      updateHud() {
+        const mins = 8 * 60 + this.round * 6;
+        const hh = String(Math.floor(mins / 60)).padStart(2, "0");
+        const mm = String(mins % 60).padStart(2, "0");
+        document.getElementById("lblClock").textContent = `${hh}:${mm}`;
+        document.getElementById("lblRound").textContent = `RUNDA ${this.round}/${this.maxRounds}`;
+        const streakEl = document.getElementById("lblStreak");
+        if (this.state !== "menu" && this.state !== "game_over" && this.playerStreak >= 2) {
+          streakEl.textContent = `SERIA x${this.playerStreak}`;
+        } else {
+          streakEl.textContent = "";
+        }
+      }
+
+      renderLeaderboard() {
+        const list = document.getElementById("boardList");
+        list.innerHTML = "";
+        const ranked = [...this.competitors].sort((a, b) => b.pluses - a.pluses);
+
+        ranked.forEach((s, idx) => {
+          const row = document.createElement("div");
+          row.className = "board-row";
+          if (s.isPlayer) row.classList.add("player-row");
+          if (this.raisedId === s.id) row.classList.add("speaking-row");
+
+          const accVal = s.isPlayer ? 100 : Math.round(this._effectiveBotAccuracy(s) * 100);
+          const left = document.createElement("span");
+          left.textContent = `${idx + 1}. ${s.short} (${accVal}%)`;
+
+          const right = document.createElement("span");
+          right.className = "board-pluses";
+          right.textContent = `+${s.pluses}`;
+
+          row.appendChild(left);
+          row.appendChild(right);
+          list.appendChild(row);
+        });
+      }
+
+      _setTimerBar(visible, ratio = 1, text = "", color = "#ffd166", textColor = "#18152b") {
+        const wrap = document.getElementById("timerWrap");
+        const fill = document.getElementById("timerFill");
+        const label = document.getElementById("timerText");
+        if (!visible) {
+          wrap.style.display = "none";
+          return;
+        }
+        wrap.style.display = "block";
+        fill.style.width = `${Math.max(0, Math.min(100, ratio * 100))}%`;
+        fill.style.background = color;
+        label.textContent = text;
+        label.style.color = textColor;
+      }
+
+      startLecture() {
+        this._clearTimers();
+        this._resetMoods();
+        for (const s of this.competitors) {
+          s.pluses = 0;
+          s.streak = 0;
+          s.emote = "";
+          s.emoteTtl = 0;
+        }
+        this.playerHits = 0;
+        this.playerAttempts = 0;
+        this.playerStreak = 0;
+        this.bestStreak = 0;
+        this.stolenStreak = 0;
+        this.attendanceKey = null;
+        this.attendancePlayerChecked = false;
+        this.plusPopups = [];
+        this.deck = this._buildShuffledDeck(this.maxRounds);
+        this.attendanceRounds = this._pickAttendanceRounds(this.maxRounds);
+        this.round = 0;
+
+        document.getElementById("menuControls").style.display = "none";
+        this.sound.play("race_start");
+        this.renderLeaderboard();
+        this.nextQuestion();
+      }
+
+      nextQuestion() {
+        this._clearTimers();
+        this._resetMoods();
+        this.raisedId = null;
+        this.activeBot = null;
+        this.activeBotStolen = false;
+        this.reopenAfterMiss = false;
+        this.falseStartLocked = false;
+        this.attendanceKey = null;
+        this.attendancePlayerChecked = false;
+        document.getElementById("answersBox").style.display = "none";
+
+        if (this.round >= this.deck.length) {
+          this.finishLecture();
+          return;
+        }
+
+        this.round += 1;
+        this.updateHud();
+        this.renderLeaderboard();
+
+        if (this.attendanceRounds.has(this.round)) {
+          this._startAttendanceCheck();
+          return;
+        }
+
+        this.isBonusRound = this.round % 5 === 0;
+        this.currentQ = this.deck[this.round - 1];
+        this.state = "reading";
+
+        this.readingTotalMs = Math.min(3000, Math.max(1800, 1400 + this.currentQ.q.length * 18));
+        this.readingLeftMs = this.readingTotalMs;
+
+        if (this.isBonusRound) {
+          this.bubbleMsg = "RUNDA BONUSOWA • +2 PLUSY";
+          this._setStatus("Złote pytanie za +2 — poczekaj na sygnał");
+        } else {
+          this.bubbleMsg = "DOKTOR CZYTA PYTANIE...";
+          this._setStatus("Poczekaj aż skończy czytać, potem wciśnij SPACJĘ");
+        }
+
+        const btnHand = document.getElementById("btnHand");
+        btnHand.disabled = false;
+        btnHand.style.display = "inline-block";
+        this._stepReadingTimer();
+      }
+
+      _startAttendanceCheck() {
+        this.isBonusRound = false;
+        this.currentQ = null;
+        this.state = "attendance";
+        this.attendanceKey = ATTENDANCE_KEYS[Math.floor(Math.random() * ATTENDANCE_KEYS.length)];
+        this.attendanceLeftMs = this.attendanceTotalMs;
+        this.attendancePlayerChecked = false;
+
+        document.getElementById("btnHand").style.display = "none";
+        this.bubbleMsg = `LISTA OBECNOŚCI • KLAWISZ [ ${this.attendanceKey} ]`;
+        this._setStatus(`Szybko wciśnij klawisz [${this.attendanceKey}]`);
+        this.sound.play("race_start");
+        this._stepAttendanceTimer();
+      }
+
+      _stepAttendanceTimer() {
+        if (this.state !== "attendance") return;
+        const ratio = Math.max(0, this.attendanceLeftMs / this.attendanceTotalMs);
+        const secs = Math.max(0, this.attendanceLeftMs / 1000).toFixed(1);
+        this._setTimerBar(true, ratio, `OBECNOŚĆ [${this.attendanceKey}]: ${secs}s`, "#ff9f1c", ratio > 0.35 ? "#18152b" : "#ffffff");
+
+        if (this.attendanceLeftMs <= 0) {
+          this._resolveAttendance();
+          return;
+        }
+        this.attendanceLeftMs -= 100;
+        this._schedule(100, () => this._stepAttendanceTimer());
+      }
+
+      _handleAttendanceHit() {
+        if (this.state !== "attendance" || this.attendancePlayerChecked) return;
+        this.attendancePlayerChecked = true;
+        const player = this.competitors.find((s) => s.isPlayer);
+        this.setEmote(player, "OBECNY!", 24);
+        this.sound.play("hand_player");
+        this.bubbleMsg = `ZALICZONE [${this.attendanceKey}] • KONIEC ZA CHWILĘ`;
+        this._setStatus("Obecność odhaczona");
+      }
+
+      _resolveAttendance() {
+        if (this.state !== "attendance") return;
+        this._clearTimers();
+        this.state = "round_pause";
+        this._setTimerBar(false);
+
+        const player = this.competitors.find((s) => s.isPlayer);
+        const bots = this.competitors.filter((s) => !s.isPlayer);
+
+        if (this.attendancePlayerChecked) {
+          player.pluses += 1;
+          player.mood = "happy";
+          this.setEmote(player, "+1", 26);
+          this.spawnPlusPopup(player, 1);
+        } else {
+          player.mood = "oops";
+          this.setEmote(player, "Zzz", 24);
+        }
+
+        let botsPresent = 0;
+        for (const bot of bots) {
+          if (Math.random() < 0.8) {
+            bot.pluses += 1;
+            bot.mood = "happy";
+            botsPresent += 1;
+            this.setEmote(bot, "OBECNY", 22);
+            this.spawnPlusPopup(bot, 1);
+          } else {
+            bot.mood = "oops";
+            this.setEmote(bot, "Zzz", 22);
+          }
+        }
+
+        this.profMood = "happy";
+        if (this.attendancePlayerChecked) {
+          this.sound.play("correct");
+          this.bubbleMsg = `TY +1 • OBECNYCH BOTÓW: ${botsPresent}/${bots.length}`;
+          this._setStatus(`Obecność zaliczona (+1) • Botów z plusem: ${botsPresent}/${bots.length}`);
+        } else {
+          this.sound.play("timeout");
+          this.bubbleMsg = `BRAK +1 • OBECNYCH BOTÓW: ${botsPresent}/${bots.length}`;
+          this._setStatus(`Nie zdążyłeś z [${this.attendanceKey}] • Botów z plusem: ${botsPresent}/${bots.length}`);
+        }
+
+        this.renderLeaderboard();
+        this._schedule(1150, () => this.nextQuestion());
+      }
+
+      _stepReadingTimer() {
+        if (this.state !== "reading") return;
+        const ratio = Math.max(0, this.readingLeftMs / this.readingTotalMs);
+        const secs = Math.max(0, this.readingLeftMs / 1000).toFixed(1);
+        this._setTimerBar(true, ratio, `CZYTANIE: ${secs}s`, "#ffd166", ratio > 0.35 ? "#18152b" : "#ffffff");
+
+        if (this.readingLeftMs <= 0) {
+          this._setTimerBar(false);
+          this._openRacing();
+          return;
+        }
+        this.readingLeftMs -= 100;
+        this._schedule(100, () => this._stepReadingTimer());
+      }
+
+      _openRacing() {
+        if (this.state !== "reading") return;
+        const cfg = this._diffCfg();
+        this.state = "racing";
+        this.sound.play("race_start");
+        this.bubbleMsg = "KTO PIERWSZY? WCIŚNIJ SPACJĘ";
+        this._setStatus("Wyścig trwa — wciśnij SPACJĘ lub kliknij przycisk");
+
+        const player = this.competitors.find((s) => s.isPlayer);
+        const pPluses = player.pluses;
+
+        for (const s of this.competitors) {
+          if (!s.isPlayer) {
+            let [lo, hi] = s.speedRange;
+            let mult = cfg.speedMult * (this.isBonusRound ? 1.05 : 1.15);
+            if (pPluses - s.pluses >= 3) mult *= 0.95;
+            lo = Math.max(420, Math.round(lo * mult));
+            hi = Math.max(lo + 320, Math.round(hi * mult));
+
+            const burstMin = Math.max(400, lo - 40);
+            const burstMax = lo + 140;
+            const delay = Math.random() < cfg.burstChance
+              ? Math.floor(Math.random() * (burstMax - burstMin + 1)) + burstMin
+              : Math.floor(Math.random() * (hi - lo + 1)) + lo;
+
+            this._schedule(delay, () => this._onBotTimer(s, false));
+          }
+        }
+      }
+
+      handleSpaceKey() {
+        if (this.state === "reading") {
+          if (!this.falseStartLocked) {
+            this.falseStartLocked = true;
+            this.sound.play("foul");
+            const player = this.competitors.find((s) => s.isPlayer);
+            this.setEmote(player, "!", 18);
+            this._setStatus("Falstart — zaczekaj na koniec czytania");
+            this._schedule(550, () => { this.falseStartLocked = false; });
+          }
+          return;
+        }
+
+        if (this.state === "racing" && !this.falseStartLocked) {
+          const cfg = this._diffCfg();
+          const stealChance = this.isBonusRound ? cfg.stealBonus : cfg.stealNormal;
+          if (this.stolenStreak < 1 && Math.random() < stealChance) {
+            const bots = this.competitors.filter((s) => !s.isPlayer);
+            if (bots.length > 0) {
+              this.stolenStreak += 1;
+              const weights = bots.map((b) => b.accuracy + 0.25 * Math.min(5, b.pluses || 0));
+              const totalW = weights.reduce((a, b) => a + b, 0);
+              let r = Math.random() * totalW;
+              let chosen = bots[0];
+              for (let i = 0; i < bots.length; i++) {
+                r -= weights[i];
+                if (r <= 0) { chosen = bots[i]; break; }
+              }
+              const player = this.competitors.find((s) => s.isPlayer);
+              this.setEmote(player, "?", 18);
+              this._onBotTimer(chosen, true);
+              return;
+            }
+          }
+          this.stolenStreak = 0;
+          this.raiseHandPlayer();
+        }
+      }
+
+      _onBotTimer(bot, stolenFromPlayer) {
+        if (this.state !== "racing") return;
+        this._clearTimers();
+        this.state = "bot_thinking";
+        this.raisedId = bot.id;
+        this.activeBot = bot;
+        this.activeBotStolen = stolenFromPlayer;
+        document.getElementById("btnHand").disabled = true;
+        this.setEmote(bot, "!", 24);
+        this.sound.play("hand_bot");
+        this.renderLeaderboard();
+
+        if (stolenFromPlayer) {
+          this.bubbleMsg = `DOKTOR WYBRAŁ: ${bot.short}`;
+          this._setStatus(`Doktor wywołał osobę: ${bot.name}`);
+        } else {
+          this.bubbleMsg = `ZGŁASZA SIĘ: ${bot.short}`;
+          this._setStatus(`Pierwszy zgłasza się: ${bot.name}`);
+        }
+        this._schedule(680, () => this._resolveBot());
+      }
+
+      _resolveBot() {
+        if (this.state !== "bot_thinking" || !this.activeBot) return;
+        const bot = this.activeBot;
+        const correctAns = this.currentQ.opts[this.currentQ.correct];
+        const wrongOpts = this.currentQ.opts.filter((_, i) => i !== this.currentQ.correct);
+        const baseReward = this.isBonusRound ? 2 : 1;
+        const baseAcc = this._effectiveBotAccuracy(bot);
+        const effAcc = Math.max(0.35, baseAcc - (this.activeBotStolen ? 0.14 : 0));
+
+        if (Math.random() < effAcc) {
+          bot.streak = (bot.streak || 0) + 1;
+          const streakBonus = bot.streak >= 3 ? 1 : 0;
+          const totalGain = baseReward + streakBonus;
+          bot.pluses += totalGain;
+          bot.mood = "happy";
+          this.profMood = "happy";
+          this.setEmote(bot, bot.streak >= 2 ? `x${bot.streak}` : "GG", 26);
+          this.spawnPlusPopup(bot, totalGain);
+          this.sound.play(streakBonus > 0 ? "combo" : "correct");
+          this.bubbleMsg = `${bot.short}: ${correctAns} (+${totalGain})`;
+          this._setStatus(`${bot.name} odpowiada dobrze (+${totalGain})`);
+          this.reopenAfterMiss = false;
+          this.state = "round_pause";
+          this.renderLeaderboard();
+          this._schedule(1100, () => this.nextQuestion());
+        } else {
+          bot.streak = 0;
+          const guess = wrongOpts[Math.floor(Math.random() * wrongOpts.length)];
+          bot.mood = "oops";
+          this.setEmote(bot, "?", 24);
+          this.sound.play("wrong");
+          this.bubbleMsg = `${bot.short}: ${guess} • PUDŁO`;
+          this._setStatus(`${bot.name} pomylił się — pytanie wraca`);
+          this.raisedId = null;
+          this.activeBot = null;
+          this.activeBotStolen = false;
+          this.reopenAfterMiss = true;
+          this.state = "round_pause";
+          this.renderLeaderboard();
+          this._schedule(650, () => this._reopenQuestion());
+        }
+      }
+
+      _reopenQuestion() {
+        if (!this.reopenAfterMiss) return;
+        this.reopenAfterMiss = false;
+        this.state = "racing";
+        this.sound.play("reopen");
+        this.bubbleMsg = "PYTANIE WRACA • KTO ZNA ODPOWIEDŹ?";
+        this._setStatus("Wciśnij SPACJĘ, żeby przejąć pytanie");
+        document.getElementById("btnHand").disabled = false;
+
+        for (const s of this.competitors) {
+          if (!s.isPlayer) {
+            const delay = Math.floor(Math.random() * (1850 - 950 + 1)) + 950;
+            this._schedule(delay, () => this._onBotTimer(s, false));
+          }
+        }
+        this._schedule(3200, () => this._timeoutUnanswered());
+      }
+
+      _timeoutUnanswered() {
+        if (this.state === "racing") {
+          this._clearTimers();
+          this.state = "round_pause";
+          this.sound.play("timeout");
+          this.bubbleMsg = "BRAK ZGŁOSZEŃ";
+          this._setStatus("Nikt nie odpowiedział — przechodzimy dalej");
+          document.getElementById("btnHand").disabled = true;
+          this._schedule(900, () => this.nextQuestion());
+        }
+      }
+
+      raiseHandPlayer() {
+        if (this.state !== "racing") return;
+        this._clearTimers();
+        this.state = "player_answering";
+        this.raisedId = "player";
+        document.getElementById("btnHand").style.display = "none";
+
+        const player = this.competitors.find((s) => s.isPlayer);
+        this.setEmote(player, "!", 24);
+        this.sound.play("hand_player");
+        this.renderLeaderboard();
+
+        this.bubbleMsg = "TWÓJ RUCH • WYBIERZ ODPOWIEDŹ (10s)";
+        this._setStatus("Wciśnij 1, 2 lub 3 albo kliknij odpowiedź");
+
+        const letters = ["A", "B", "C"];
+        const btns = document.querySelectorAll("[data-ans]");
+        btns.forEach((btn, i) => {
+          btn.textContent = `[${i + 1} / ${letters[i]}]  ${this.currentQ.opts[i]}`;
+          btn.style.background = "#353254";
+          btn.disabled = false;
+        });
+
+        document.getElementById("answersBox").style.display = "flex";
+        this.answerLeftMs = this.answerTotalMs;
+        this._stepAnswerTimer();
+      }
+
+      _stepAnswerTimer() {
+        if (this.state !== "player_answering") return;
+        const ratio = Math.max(0, this.answerLeftMs / this.answerTotalMs);
+        const secs = Math.max(0, this.answerLeftMs / 1000).toFixed(1);
+        this._setTimerBar(true, ratio, `CZAS NA ODPOWIEDŹ: ${secs}s`, "#e56b6f", "#ffffff");
+
+        if (this.answerLeftMs <= 0) {
+          this.submitPlayerAnswer(-1);
+          return;
+        }
+        this.answerLeftMs -= 100;
+        this._schedule(100, () => this._stepAnswerTimer());
+      }
+
+      submitPlayerAnswer(idx) {
+        if (this.state !== "player_answering") return;
+        this._clearTimers();
+        this.state = "round_pause";
+        this._setTimerBar(false);
+
+        const player = this.competitors.find((s) => s.isPlayer);
+        const correct = this.currentQ.correct;
+        this.playerAttempts += 1;
+
+        const btns = document.querySelectorAll("[data-ans]");
+        btns.forEach((b) => { b.disabled = true; });
+        if (idx >= 0 && idx < btns.length) {
+          if (idx === correct) {
+            btns[idx].style.background = "#2a9d8f";
+          } else {
+            btns[idx].style.background = "#c83e4d";
+            btns[correct].style.background = "#2a9d8f";
+          }
+        }
+
+        if (idx === correct) {
+          this.playerStreak += 1;
+          this.bestStreak = Math.max(this.bestStreak, this.playerStreak);
+          const baseReward = this.isBonusRound ? 2 : 1;
+          const streakBonus = this.playerStreak >= 3 ? 1 : 0;
+          const totalGain = baseReward + streakBonus;
+
+          player.pluses += totalGain;
+          player.mood = "happy";
+          this.profMood = "happy";
+          this.playerHits += 1;
+          this.setEmote(player, this.playerStreak >= 2 ? `x${this.playerStreak}` : "GG", 28);
+          this.spawnPlusPopup(player, totalGain);
+
+          if (this.playerStreak >= 3) {
+            this.sound.play("combo");
+            this.bubbleMsg = `SERIA x${this.playerStreak} • +${totalGain}`;
+            this._setStatus(`Świetna seria (+${totalGain})`);
+          } else {
+            this.sound.play("correct");
+            this.bubbleMsg = `DOBRZE • +${totalGain}`;
+            this._setStatus(`Poprawna odpowiedź (+${totalGain})`);
+          }
+        } else if (idx === -1) {
+          this.playerStreak = 0;
+          player.mood = "oops";
+          this.setEmote(player, "Zzz", 24);
+          this.sound.play("timeout");
+          this.bubbleMsg = "CZAS MINĄŁ";
+          this._setStatus("Nie zdążyłeś wybrać odpowiedzi w 10 s");
+        } else {
+          this.playerStreak = 0;
+          player.mood = "oops";
+          this.setEmote(player, "?", 24);
+          this.sound.play("wrong");
+          this.bubbleMsg = `BŁĄD • POPRAWNA: ${this.currentQ.opts[correct]}`;
+          this._setStatus("Błędna odpowiedź — seria wyzerowana");
+        }
+
+        this.updateHud();
+        this.renderLeaderboard();
+        this._schedule(950, () => {
+          document.getElementById("answersBox").style.display = "none";
+          this.nextQuestion();
+        });
+      }
+
+      finishLecture() {
+        this.state = "game_over";
+        this.currentQ = null;
+        this.isBonusRound = false;
+        this.raisedId = null;
+        document.getElementById("btnHand").style.display = "none";
+        document.getElementById("answersBox").style.display = "none";
+        this._setTimerBar(false);
+        this.updateHud();
+        this.sound.play("fanfare");
+
+        const player = this.competitors.find((s) => s.isPlayer);
+        const ranked = [...this.competitors].sort((a, b) => b.pluses - a.pluses);
+        const place = ranked.indexOf(player) + 1;
+        const accPct = this.playerAttempts ? Math.round((this.playerHits / this.playerAttempts) * 100) : 0;
+        const top3 = ranked.slice(0, 3).map((s) => `${s.short} +${s.pluses}`).join(" | ");
+
+        this.bubbleMsg = `KONIEC • ${player.pluses} PLUSÓW (${place}/11)`;
+        this._setStatus(`Miejsce #${place}/11 • Celność ${accPct}% • ${top3} • created by BAGI`);
+
+        const btnStart = document.getElementById("btnStart");
+        btnStart.textContent = "> ZAGRAJ JESZCZE RAZ <";
+        document.getElementById("menuControls").style.display = "flex";
+        this.renderLeaderboard();
+      }
+
+      _px(gx, gy, gw, gh, fill, outline = "") {
+        const p = this.px;
+        this.ctx.fillStyle = fill;
+        this.ctx.fillRect(gx * p, gy * p, gw * p, gh * p);
+        if (outline) {
+          this.ctx.strokeStyle = outline;
+          this.ctx.lineWidth = 1;
+          this.ctx.strokeRect(gx * p + 0.5, gy * p + 0.5, Math.max(1, gw * p - 1), Math.max(1, gh * p - 1));
+        }
+      }
+
+      _wrapLines(ctx, text, maxWidthPx, maxLines = 3) {
+        const words = String(text || "").split(/\s+/).filter(Boolean);
+        if (words.length === 0) return [""];
+
+        const lines = [];
+        let current = words[0];
+
+        for (let i = 1; i < words.length; i++) {
+          const test = `${current} ${words[i]}`;
+          if (ctx.measureText(test).width <= maxWidthPx) {
+            current = test;
+          } else {
+            lines.push(current);
+            current = words[i];
+          }
+        }
+        lines.push(current);
+
+        if (lines.length <= maxLines) return lines;
+
+        const trimmed = lines.slice(0, maxLines);
+        let tail = lines.slice(maxLines - 1).join(" ");
+        while (tail.length > 1 && ctx.measureText(`${tail}…`).width > maxWidthPx) {
+          tail = tail.slice(0, -1).trimEnd();
+        }
+        trimmed[maxLines - 1] = `${tail}…`;
+        return trimmed;
+      }
+
+      _drawBoardQuestion(text, centerX, topY, bottomY, maxWidthPx, baseFontPx, color = "#ffffff") {
+        const ctx = this.ctx;
+        let fontSize = baseFontPx;
+        let lines = [];
+
+        for (let attempt = 0; attempt < 5; attempt++) {
+          ctx.font = `bold ${fontSize}px Consolas, monospace`;
+          lines = this._wrapLines(ctx, text, maxWidthPx, 3);
+          const lineHeight = Math.round(fontSize * 1.22);
+          const totalHeight = lines.length * lineHeight;
+          if (totalHeight <= (bottomY - topY) || fontSize <= 9) {
+            break;
+          }
+          fontSize -= 1;
+        }
+
+        ctx.font = `bold ${fontSize}px Consolas, monospace`;
+        ctx.fillStyle = color;
+        const lineHeight = Math.round(fontSize * 1.22);
+        const midY = (topY + bottomY) / 2;
+        const startY = midY - ((lines.length - 1) * lineHeight) / 2;
+
+        lines.forEach((line, idx) => {
+          ctx.fillText(line, centerX, startY + idx * lineHeight);
+        });
+      }
+
+      _drawWallClock(cx, cy) {
+        this._px(cx - 4, cy - 3, 8, 6, OUTLINE);
+        this._px(cx - 3, cy - 4, 6, 8, OUTLINE);
+        this._px(cx - 3, cy - 3, 6, 6, "#f8f9fa");
+        this._px(cx - 2, cy - 2, 4, 4, "#fffdf7");
+        const hands = [[0, -2], [2, -2], [2, 0], [2, 2], [0, 2], [-2, 2], [-2, 0], [-2, -2]];
+        const [hx, hy] = hands[this.round % hands.length];
+        this._px(cx, cy - 1, 1, 2, OUTLINE);
+        this._px(cx + Math.trunc(hx / 2), cy + Math.trunc(hy / 2), 1, 1, "#d63c2f");
+      }
+
+      _drawBookshelf(bx, by) {
+        const row1 = [
+          [0, 5, "#d63c2f", "#962218"], [2, 6, "#4ea8de", "#2b74a3"], [4, 4, "#74c69d", "#4b9672"],
+          [6, 6, "#f2cc8f", "#c49d62"], [8, 5, "#9b7ede", "#5f4599"], [10, 4, "#e07a5f", "#b0563e"],
+        ];
+        const row2 = [
+          [1, 5, "#499e8d", "#2d6e61"], [3, 6, "#d9534f", "#a83835"], [5, 4, "#7b9acc", "#536f9c"],
+          [7, 5, "#efe054", "#bfb02c"], [9, 6, "#c77dff", "#934fd1"],
+        ];
+        for (const [dx, bh, cMain, cDark] of row1) {
+          this._px(bx + dx, by - bh, 2, bh, cMain, OUTLINE);
+          this._px(bx + dx + 1, by - bh + 1, 1, Math.max(1, bh - 2), cDark);
+        }
+        this._px(bx - 1, by, 14, 2, "#8d5b32", OUTLINE);
+
+        const by2 = by + 9;
+        for (const [dx, bh, cMain, cDark] of row2) {
+          this._px(bx + dx, by2 - bh, 2, bh, cMain, OUTLINE);
+          this._px(bx + dx + 1, by2 - bh + 1, 1, Math.max(1, bh - 2), cDark);
+        }
+        this._px(bx - 1, by2, 14, 2, "#8d5b32", OUTLINE);
+      }
+
+      _drawWindowPlant(px, py) {
+        const sway = Math.floor(this.animFrame / 16) % 2 === 0 ? 1 : 0;
+        this._px(px - 2 + sway, py - 5, 3, 2, "#52b788", OUTLINE);
+        this._px(px + 2 + sway, py - 5, 3, 2, "#40916c", OUTLINE);
+        this._px(px + sway, py - 7, 3, 3, "#74c69d", OUTLINE);
+        this._px(px - 1, py - 1, 5, 1, "#e07a5f", OUTLINE);
+        this._px(px, py, 3, 3, "#c85a3d", OUTLINE);
+      }
+
+      _drawDeskProps(s, deskY) {
+        const gx = s.gx;
+        this._px(gx - 8, deskY - 1, 6, 2, "#f8f9fa", OUTLINE);
+        if (s.prop === 0) {
+          this._px(gx + 2, deskY - 1, 4, 1, "#ffd166");
+          this._px(gx + 6, deskY - 1, 1, 1, "#f7caa8");
+        } else if (s.prop === 1) {
+          this._px(gx + 4, deskY - 3, 3, 3, "#8ecae6", OUTLINE);
+        } else {
+          this._px(gx + 2, deskY - 1, 5, 2, "#cdb4db", OUTLINE);
+        }
+      }
+
+      _drawProfessor(kx, ky) {
+        const phase = this.animFrame;
+        let bob = 0;
+        if ((this.state === "reading" || this.state === "attendance") && Math.floor(phase / 6) % 2 === 0) bob = -1;
+        if (this.profMood === "happy" && Math.floor(phase / 5) % 2 === 0) bob = -1;
+
+        this._px(kx - 2, ky + 7, 15, 7, "#6c757d", OUTLINE);
+        this._px(kx + 2, ky - 6 + bob, 9, 13, OUTLINE);
+        this._px(kx + 3, ky + 1 + bob, 7, 6, "#14161f");
+        this._px(kx + 6, ky + 2 + bob, 1, 3, "#e63946");
+        this._px(kx + 3, ky - 5 + bob, 7, 6, "#f4a261");
+        this._px(kx + 3, ky - 7 + bob, 7, 2, "#090a0f");
+        this._px(kx + 5, ky - 2 + bob, 1, 2, OUTLINE);
+        this._px(kx + 8, ky - 2 + bob, 1, 2, OUTLINE);
+      }
+
+      _drawChibi(s, x, y, raised, phaseOffset) {
+        const local = (this.animFrame + phaseOffset) % 64;
+        const idleBob = Math.floor(local / 16) % 2 === 1 && !raised ? -1 : 0;
+        const hy = y + idleBob;
+
+        this._px(x - 6, hy - 14, 12, 18 - idleBob, OUTLINE);
+        this._px(x - 7, hy - 11, 14, 13, OUTLINE);
+        this._px(x - 5, hy - 11, 3, 7, s.skinHi);
+        this._px(x - 2, hy - 11, 4, 7, s.skin);
+        this._px(x + 2, hy - 11, 3, 7, s.cheek);
+
+        if (s.mood === "happy") {
+          this._px(x - 2, hy - 8, 1, 1, OUTLINE);
+          this._px(x + 2, hy - 8, 1, 1, OUTLINE);
+          this._px(x - 1, hy - 5, 3, 1, OUTLINE);
+        } else if (s.mood === "oops") {
+          this._px(x - 3, hy - 9, 2, 1, OUTLINE);
+          this._px(x + 2, hy - 9, 2, 1, OUTLINE);
+          this._px(x - 1, hy - 5, 2, 1, OUTLINE);
+        } else {
+          this._px(x - 2, hy - 8, 1, 2, OUTLINE);
+          this._px(x + 2, hy - 8, 1, 2, OUTLINE);
+          this._px(x, hy - 6, 1, 1, s.cheek);
+        }
+
+        if (s.archetype === "red_boy") {
+          this._px(x - 6, hy - 14, 7, 3, s.hair);
+          this._px(x + 1, hy - 14, 5, 3, s.hairDark);
+          this._px(x - 5, hy - 15, 3, 1, s.hair);
+        } else if (s.archetype === "beanie_dark") {
+          for (let dx = -6; dx < 6; dx += 2) {
+            this._px(x + dx, hy - 14, 2, 3, ((dx + 6) / 2) % 2 === 0 ? s.hair : s.hairDark);
+          }
+        } else if (s.archetype === "blue_sweep") {
+          this._px(x - 6, hy - 14, 12, 3, s.hair);
+          this._px(x - 6, hy - 11, 2, 5, s.hair);
+          this._px(x + 4, hy - 11, 2, 5, s.hairDark);
+        } else {
+          this._px(x - 5, hy - 15, 10, 2, s.hair);
+          this._px(x - 7, hy - 13, 14, 2, s.hairDark);
+        }
+
+        this._px(x - 5, hy - 4, 10, 4 - idleBob, s.shirt);
+        this._px(x - 7, hy - 4, 2, 4, s.shirt);
+        this._px(x + 5, hy - 4, 2, 4, s.shirtDark);
+
+        if (raised) {
+          const waveDx = Math.floor(this.animFrame / 5) % 2 === 0 ? 1 : 0;
+          this._px(x + 7 + waveDx, hy - 13, 2, 9, s.skin);
+          this._px(x + 6 + waveDx, hy - 15, 3, 2, "#ffd166");
+        }
+
+        this._px(x - 5, y, 5, 2, s.pants);
+        this._px(x, y, 5, 2, s.pantsDark);
+      }
+
+      drawScene() {
+        const ctx = this.ctx;
+        const p = this.px;
+        ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        const fSm = Math.max(9, Math.round(p * 2.1));
+        const fMd = Math.max(11, Math.round(p * 2.7));
+        const fPop = Math.max(14, Math.round(p * 3.6));
+        const maxBoardW = 84 * p;
+
+        this._px(0, 0, GRID_W, 35, "#c5d3e8");
+        this._px(0, 35, GRID_W, 18, "#b6c7df");
+        this._px(0, 53, GRID_W, 18, "#aebfd9");
+        this._px(0, 71, GRID_W, 18, "#a3b5d1");
+        this._px(0, 89, GRID_W, GRID_H - 89, "#98abc9");
+        this._px(0, 34, GRID_W, 2, "#7c8ea8");
+
+        for (const wx of [3, 17]) {
+          this._px(wx, 4, 11, 15, OUTLINE);
+          this._px(wx + 1, 5, 9, 13, "#8ecae6");
+          this._px(wx, 19, 12, 2, "#8d99ae");
+        }
+        this._drawWindowPlant(21, 16);
+        this._drawWallClock(34, 9);
+
+        const boardBorder = this.state === "attendance" ? "#ff9f1c" : (this.isBonusRound ? "#ffd166" : "#6b442a");
+        this._px(40, 3, 95, 22, boardBorder, OUTLINE);
+        this._px(42, 5, 91, 18, "#1e4637");
+        this._px(42, 22, 91, 1, "#d8f3dc");
+        this._drawBookshelf(139, 14);
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        if (this.state === "attendance" && this.attendanceKey) {
+          const secs = Math.max(0, this.attendanceLeftMs / 1000).toFixed(1);
+          ctx.fillStyle = "#ffb703";
+          ctx.font = `bold ${fSm}px Consolas, monospace`;
+          ctx.fillText(`LISTA OBECNOŚCI • ${secs}s`, 89.5 * p, 7.2 * p);
+
+          this._drawBoardQuestion(`WCIŚNIJ [ ${this.attendanceKey} ]  (+1)`, 89.5 * p, 9.2 * p, 20.5 * p, maxBoardW, fMd, "#ffffff");
+
+          this._px(44, 25, 87, 6, "#ffd166", OUTLINE);
+          ctx.fillStyle = OUTLINE;
+          ctx.font = `bold ${fSm}px Consolas, monospace`;
+          ctx.fillText(this.bubbleMsg, 89.5 * p, 28 * p);
+        } else if (this.currentQ && this.state !== "menu" && this.state !== "game_over") {
+          const secs = Math.max(0, this.readingLeftMs / 1000).toFixed(1);
+          const bonus = this.isBonusRound ? " • BONUS +2" : "";
+          const badge = this.state === "reading" ? `${this.currentQ.cat}${bonus} • CZYTA (${secs}s)` : `${this.currentQ.cat}${bonus}`;
+
+          ctx.fillStyle = (this.state === "reading" || this.isBonusRound) ? "#ffd166" : "#b7e4c7";
+          ctx.font = `bold ${fSm}px Consolas, monospace`;
+          ctx.fillText(badge, 89.5 * p, 7.2 * p);
+
+          this._drawBoardQuestion(this.currentQ.q, 89.5 * p, 9.2 * p, 20.5 * p, maxBoardW, fMd, "#ffffff");
+
+          this._px(44, 25, 87, 6, "#fff3b0", OUTLINE);
+          ctx.fillStyle = OUTLINE;
+          ctx.font = `bold ${fSm}px Consolas, monospace`;
+          ctx.fillText(this.bubbleMsg, 89.5 * p, 28 * p);
+        } else {
+          this._drawBoardQuestion(this.bubbleMsg, 89.5 * p, 6.5 * p, 21 * p, maxBoardW, fMd, "#ffffff");
+        }
+
+        this._drawProfessor(158, 17);
+
+        const bobActive = Math.floor(this.animFrame / 6) % 2 === 0;
+        for (const s of this.seats) {
+          const raised = this.raisedId === s.id;
+          const dy = raised && bobActive ? -2 : 0;
+          const x = s.gx;
+          const y = s.gy + dy;
+
+          if (raised) {
+            this._px(x - 10, y - 18, 20, 24, "", "#ffd166");
+          } else if (s.isPlayer) {
+            this._px(x - 10, y - 17, 20, 23, "", "#4ea8de");
+          }
+
+          this._drawChibi(s, x, y, raised, s.animSeed);
+
+          const deskY = s.gy + 3;
+          this._px(x - 11, deskY, 22, 3, "#8d5b32", OUTLINE);
+          this._px(x - 9, deskY + 3, 2, 4, "#4a321f");
+          this._px(x + 7, deskY + 3, 2, 4, "#4a321f");
+          this._drawDeskProps(s, deskY);
+
+          if (!s.isFiller) {
+            const labelBg = s.isPlayer ? "#1d3557" : "#f8f9fa";
+            const labelFg = s.isPlayer ? "#ffffff" : OUTLINE;
+            this._px(x - 10, s.gy + 7, 20, 4, labelBg, s.isPlayer ? "#8ecae6" : OUTLINE);
+            ctx.fillStyle = labelFg;
+            ctx.font = `bold ${fSm}px Consolas, monospace`;
+            ctx.fillText(`${s.short} +${s.pluses}`, s.gx * p, (s.gy + 9.2) * p);
+          }
+
+          if (s.emote) {
+            const ex = s.gx * p;
+            const ey = (s.gy - 17.5) * p;
+            ctx.font = `bold ${fSm}px Consolas, monospace`;
+            ctx.fillStyle = OUTLINE;
+            ctx.fillText(s.emote, ex + 1, ey + 1);
+            ctx.fillStyle = "#ffd166";
+            ctx.fillText(s.emote, ex, ey);
+          }
+        }
+
+        for (const pop of this.plusPopups) {
+          const pxX = pop.gx * p;
+          const pxY = pop.gy * p;
+          ctx.font = `bold ${fPop}px Consolas, monospace`;
+          ctx.fillStyle = OUTLINE;
+          ctx.fillText(pop.text, pxX + 2, pxY + 2);
+          ctx.fillStyle = pop.life > 8 ? "#2a9d8f" : "#e76f51";
+          ctx.fillText(pop.text, pxX, pxY);
+        }
+      }
+
+      _startLoop() {
+        this.loopInterval = setInterval(() => {
+          this.animFrame = (this.animFrame + 1) % 64;
+          this._updatePopupsAndEmotes();
+          this.drawScene();
+        }, 55);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      new PixelLectureGame();
+    });
+  </script>
+</body>
+</html>
