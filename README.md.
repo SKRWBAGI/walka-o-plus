@@ -4,8 +4,53 @@ Gra przeglądarkowa stworzona przez **BAGI(Michał Szczawiński)**.
 
 👉 **Zagraj w przeglądarce:** https://skrwbagi.github.io/walka-o-plus/
 
-## Sterowanie
-- **SPACJA** (lub przycisk na ekranie) — podniesienie ręki po zakończeniu czytania pytania
-- **1 / 2 / 3** (lub kliknięcie odpowiedzi) — wybór odpowiedzi
-- **Klawisz z listy obecności** — szybkie odhaczenie obecności podczas rundy obecności
-- **M** — dźwięki SFX, **B** — muzyka BGM, **F11** — pełny ekran
+# Walka o Plusy // Metody Ilościowe
+
+Pixel-artowa gra quizowa osadzona w realiach wykładu akademickiego, stworzona przez **BAGI**. Celem rozgrywki jest zebranie jak największej liczby plusów w rywalizacji z dziesięcioma studentami-botami na tle tablicy z pytaniami i tablicy wyników na żywo.
+
+👉 **Zagraj od razu w przeglądarce:** https://skrwbagi.github.io/walka-o-plus/
+
+---
+
+## Jak wygląda rozgrywka
+
+* **Przygotowanie przed wykładem**
+  * Wybierasz liczbę rund (**10**, **15** lub **20**) oraz poziom trudności (**LUZ**, **WYKLAD** lub **EGZAMIN**).
+  * Zegar na górze ekranu startuje od **08:00** i przesuwa się o 6 minut z każdą kolejną rundą.
+  * Pytania są tasowane z puli obejmującej m.in. **Pythona**, **Excela**, **statystykę**, **metody ilościowe**, **AI** oraz **SQL / dane**, a kolejność odpowiedzi dla każdego pytania jest mieszana osobno.
+
+* **Faza czytania pytania (`reading`)**
+  * Doktor na tablicy wyświetla treść pytania oraz pasek postępu czytania (czas dopasowany do długości pytania, ok. 1,8–3,0 s).
+  * **Falstart:** jeśli wciśniesz `SPACJĘ` zanim skończy się czytanie, pojawia się ostrzeżenie o falstarcie (`!`), dźwięk błędu i krótka blokada reakcji (`550 ms`).
+
+* **Wyścig o zgłoszenie (`racing`)**
+  * Po zakończeniu czytania otwiera się wyścig o odpowiedź — kto pierwszy wciśnie `SPACJĘ` (lub kliknie przycisk podniesienia ręki), ten przejmuje głos.
+  * Rywalizujesz z **10 botami** o zróżnicowanych profilach (np. szybcy, ścisli, pragmatyczni czy bardziej ryzykowni). Każdy bot ma własny zakres czasu reakcji i celność modyfikowaną przez wybrany poziom trudności.
+  * **Wywołanie przez doktora / przejęcie:** na wyścigu może zdarzyć się, że zamiast Twojego zgłoszenia doktor wywoła jednego z botów (szansa zależy od poziomu trudności i tego, czy runda jest bonusowa; z ograniczoną serią takich sytuacji w pod rząd).
+  * **Powrót pytania po pomyłce bota:** jeśli zgłoszony bot udzieli błędnej odpowiedzi, pytanie wraca do puli (`PYTANIE WRACA`), a pozostali mają szansę je przejąć przed upływem limitu czasu na ponowne zgłoszenie.
+
+* **Udzielanie odpowiedzi i punktacja**
+  * Gdy zgłosisz się pierwszy, masz **10 sekund** na wybór jednej z trzech odpowiedzi (`1 / 2 / 3` lub kliknięcie przycisku na ekranie).
+  * **Rundy zwykłe:** poprawna odpowiedź daje **+1** plus.
+  * **Rundy bonusowe:** co **5. runda** (5, 10, 15, 20) to runda bonusowa warta **+2** plusy za poprawną odpowiedź.
+  * **Serie (`SERIA x2`, `x3+`):** kolejne trafienia budują serię; przy serii od **3** poprawnych odpowiedzi z rzędu wpada dodatkowy **+1** bonusowy plus. Błędna odpowiedź lub upływ czasu zeruje serię.
+
+* **Szybka lista obecności (`attendance`)**
+  * W wybranych rundach zamiast zwykłego pytania pojawia się niespodziewane sprawdzenie obecności.
+  * Na ekranie wyświetla się konkretny klawisz (np. `Q`, `E`, `R`, `F`, `G` itd.) oraz krótki pasek czasu (`2,2 s`).
+  * Wciśnięcie właściwego klawisza na czas daje **+1** plus za obecność; wciśnięcie złego klawisza sygnalizuje pomyłkę bez odbierania szansy na poprawkę w ramach limitu czasu.
+
+* **Podsumowanie wykładu**
+  * Po rozegraniu wszystkich rund podliczane są plusy wszystkich 11 uczestników (Ty + 10 botów), wyznaczane jest Twoje miejsce w rankingu, celność odpowiedzi oraz podsumowanie czołówki na tablicy.
+
+---
+
+## Sterowanie i opcje
+
+* **SPACJA** (lub przycisk **PODNIEŚ RĘKĘ**) — zgłoszenie się do odpowiedzi po zakończeniu czytania
+* **1**, **2**, **3** (lub kliknięcie odpowiedzi A/B/C) — wybór odpowiedzi
+* **Klawisz wskazany na tablicy** — szybkie potwierdzenie obecności podczas rundy listy obecności
+* **M** — włączenie / wyłączenie efektów dźwiękowych (SFX)
+* **B** — włączenie / wyłączenie muzyki w tle (BGM)
+* **+** / **-** (lub suwak `VOL`) — regulacja głośności
+* **F11** — przełączenie trybu pełnoekranowego
